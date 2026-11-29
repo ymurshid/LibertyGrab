@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag version (e.g. v1.1.1)"
+        description: "Release tag version (e.g. v1.1.2)"
         required: false
-        default: "v1.1.1"
+        default: "v1.1.2"
 
 permissions:
   contents: write
@@ -33,18 +33,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install "yt-dlp[default]" imageio-ffmpeg pyinstaller
 
-      - name: Build LibertyGrab-Setup.exe and Extension ZIPs
+      - name: Build Extension ZIPs and Portable Windows Package (Smart App Control Safe)
+        shell: pwsh
+        run: |
+          python .\installer\build_extensions.py
+          $portableStage = ".\dist\LibertyGrab-Portable"
+          if (Test-Path $portableStage) { Remove-Item -Recurse -Force $portableStage }
+          New-Item -ItemType Directory -Force -Path "$portableStage\server" | Out-Null
+          Copy-Item -Recurse -Force ".\extension" "$portableStage\extension"
+          Copy-Item -Force ".\server\server.py" "$portableStage\server\server.py"
+          Copy-Item -Force ".\server\requirements.txt" "$portableStage\server\requirements.txt"
+          foreach ($f in @(
+            "Install.bat",
+            "Start-Engine.vbs",
+            "Start-Engine-Console.bat",
+            "Restart-Engine.bat",
+            "Stop-Engine.bat",
+            "Enable-AutoStart.bat",
+            "Disable-AutoStart.bat",
+            "Update-Engine.bat",
+            "README-AR.md",
+            "README.md",
+            "LICENSE"
+          )) {
+            if (Test-Path ".\$f") { Copy-Item -Force ".\$f" "$portableStage\$f" }
+          }
+          Compress-Archive -Path "$portableStage\*" -DestinationPath ".\dist\LibertyGrab-Portable-Windows.zip" -Force
+
+      - name: Build Optional Standalone Windows Setup (.exe)
         shell: pwsh
         run: |
           .\installer\build-windows.ps1
+          Compress-Archive -Path .\dist\LibertyGrab-Setup.exe -DestinationPath .\dist\LibertyGrab-Setup-Windows.zip -Force
 
-      - name: Package Installer ZIP and verify artifacts
+      - name: Verify release artifacts
         shell: pwsh
         run: |
-          Compress-Archive -Path .\dist\LibertyGrab-Setup.exe -DestinationPath .\dist\LibertyGrab-Setup-Windows.zip -Force
           Get-ChildItem .\dist -File | Format-Table Name, Length
-          if (-not (Test-Path .\dist\LibertyGrab-Setup.exe)) { throw "Missing LibertyGrab-Setup.exe" }
-          if (-not (Test-Path .\dist\LibertyGrab-Setup-Windows.zip)) { throw "Missing LibertyGrab-Setup-Windows.zip" }
+          if (-not (Test-Path .\dist\LibertyGrab-Portable-Windows.zip)) { throw "Missing LibertyGrab-Portable-Windows.zip" }
           if (-not (Test-Path .\dist\LibertyGrab-Full-Extension.zip)) { throw "Missing LibertyGrab-Full-Extension.zip" }
           if (-not (Test-Path .\dist\LibertyGrab-ChromeStore-Extension.zip)) { throw "Missing LibertyGrab-ChromeStore-Extension.zip" }
 
@@ -57,18 +83,18 @@ jobs:
           body: |
             ## LibertyGrab — Universal Browser Video Downloader
 
-            ### Downloads
-            - **`LibertyGrab-Setup-Windows.zip`** *(Recommended)* — Contains `LibertyGrab-Setup.exe` (1-click Windows Setup Wizard with bundled `yt-dlp` + `FFmpeg`, **no Python required**).
-            - **`LibertyGrab-Setup.exe`** — Direct Windows Setup Wizard installer.
-            - **`LibertyGrab-Full-Extension.zip`** — Full Chromium Extension (`Load unpacked` in Chrome / Edge / Brave).
-            - **`LibertyGrab-ChromeStore-Extension.zip`** — Chrome Web Store compliant build.
+            ### Recommended Download (Works on Windows 11 with Smart App Control ON — Zero Warnings!)
+            - **`LibertyGrab-Portable-Windows.zip`** *(Recommended)*
+              1. Extract the ZIP folder anywhere on your PC.
+              2. Double-click **`Install.bat`** once (auto-installs official signed Python/Node + `yt-dlp` + `FFmpeg`, starts the background engine, and offers Windows AutoStart).
+              3. Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and select the `extension` folder.
 
-            ### Quick Install (Windows)
-            1. Download **`LibertyGrab-Setup-Windows.zip`**, extract it, and run **`LibertyGrab-Setup.exe`** (`Next -> Next -> Finish`).
-               > **Note about Windows SmartScreen:** Because this is a free open-source release without a paid Windows Code Signing certificate, Windows may show *"Windows protected your PC"*. Click **More info → Run anyway**.
-            2. Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and select `%LocalAppData%\LibertyGrab\extension`.
+            ### Other Downloads
+            - **`LibertyGrab-Full-Extension.zip`** — Full Chromium Extension (`Load unpacked`).
+            - **`LibertyGrab-ChromeStore-Extension.zip`** — Chrome Web Store compliant package.
+            - **`LibertyGrab-Setup-Windows.zip`** — Unsigned standalone `.exe` wizard (requires Smart App Control to be off or signed build).
           files: |
-            dist/LibertyGrab-Setup-Windows.zip
-            dist/LibertyGrab-Setup.exe
+            dist/LibertyGrab-Portable-Windows.zip
             dist/LibertyGrab-Full-Extension.zip
             dist/LibertyGrab-ChromeStore-Extension.zip
+            dist/LibertyGrab-Setup-Windows.zip

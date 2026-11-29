@@ -22,24 +22,30 @@
 
 ---
 
-## Quick Install on Windows (No Python Required!)
+## Quick Install on Windows (Recommended — Zero Warnings on Windows 11!)
 
-### Option A — 1-Click Windows Setup (Recommended)
-1. Download **`LibertyGrab-Setup.exe`** from the [**Latest Release**](https://github.com/ymurshid/LibertyGrab/releases/latest).
-2. Run **`LibertyGrab-Setup.exe`** (`Next -> Next -> Finish`) — includes bundled `yt-dlp` + `FFmpeg` + optional Windows AutoStart.
-3. Load the extension in **Chrome / Edge / Brave**:
-   - Navigate to `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
-   - Enable **Developer mode**, click **Load unpacked**, and select `%LocalAppData%\LibertyGrab\extension`.
+> **Works smoothly with Windows 11 Smart App Control enabled** because it runs on the official signed Python runtime with zero unsigned `.exe` binaries.
 
-### Option B — From Source
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/ymurshid/LibertyGrab.git
-   ```
-2. Double-click **`Install.bat`** — automatically sets up Python `.venv`, installs `yt-dlp[default]` + `FFmpeg`, starts the background engine, and opens the `extension` folder.
+### Step 1: Download & Run One-Time Setup
+1. Go to the [**Latest Release**](https://github.com/ymurshid/LibertyGrab/releases/latest) and download **`LibertyGrab-Portable-Windows.zip`**.
+2. Extract the ZIP folder anywhere on your PC (for example `C:\LibertyGrab`).
+3. Double-click **`Install.bat`** once:
+   - Automatically installs Python & Node.js via `winget` if missing.
+   - Creates an isolated `.venv` with `yt-dlp[default]` + bundled `FFmpeg`.
+   - Starts the background engine silently and asks if you want to enable **Windows AutoStart** (`Y` recommended so you never have to run any file manually again!).
+   - Opens the `extension` folder for Step 2.
 
-> - For Arabic instructions, see [README-AR.md](README-AR.md).
-> - For Chrome Web Store publishing & Store build, see [CHROME_WEB_STORE_GUIDE.md](CHROME_WEB_STORE_GUIDE.md) and [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+### Step 2: Load the Extension in Chrome / Edge / Brave (10 Seconds)
+1. Open your browser and go to:
+   - Chrome: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Brave: `brave://extensions`
+2. Enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the **`extension`** folder inside your extracted LibertyGrab folder.
+4. Pin **LibertyGrab** to your browser toolbar — you're done!
+
+> **Arabic Guide / الشرح الكامل بالعربي:** See [README-AR.md](README-AR.md)  
+> **Chrome Web Store Build & Privacy Policy:** See [CHROME_WEB_STORE_GUIDE.md](CHROME_WEB_STORE_GUIDE.md) and [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
 
 ---
 
@@ -47,8 +53,8 @@
 
 | File | Purpose |
 | :--- | :--- |
-| `Install.bat` | One-click setup on any new Windows PC |
-| `Start-Engine.vbs` | Start the local engine silently in the background (no terminal window) |
+| `Install.bat` | One-click first-time setup on any Windows PC |
+| `Start-Engine.vbs` | Start the local engine silently in the background (no console window) |
 | `Start-Engine-Console.bat` | Start with a visible console log window |
 | `Restart-Engine.bat` | Restart the local engine |
 | `Stop-Engine.bat` | Gracefully stop the local engine |
